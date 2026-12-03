@@ -27,8 +27,16 @@ def to_site(did, d):
              and 'Əsas mənbə' not in l and not l.rstrip().endswith(POINT)]
     t = re.sub(r'\n{3,}', '\n\n', '\n'.join(lines)).strip()
     title, _, body = t.partition('\n')
-    return {"id": did, "kind": d.get('kind'), "title": clean(title), "body": body.strip(),
-            "summary": d.get('summary'), "source": d.get('source'), "sourceUrl": d.get('sourceUrl'), "date": d.get('runAt')}
+    # Site article: the longer "article" text wins over the Instagram caption body.
+    art = re.sub(r'\n{3,}', '\n\n', (d.get('article') or '').strip())
+    it = {"id": did, "kind": d.get('kind'), "title": clean(d.get('title') or title), "body": art or body.strip(),
+          "summary": d.get('summary'), "source": d.get('source'), "sourceUrl": d.get('sourceUrl'), "date": d.get('runAt')}
+    # Optional expandable section (extended interview / press conference text).
+    full = (d.get('full') or '').strip()
+    if full:
+        it["full"] = re.sub(r'\n{3,}', '\n\n', full)
+        it["fullLabel"] = d.get('fullLabel') or "Müsahibəni ətraflı oxu"
+    return it
 
 def recent(n=20):
     for it in load(DATA)['items'][:n]:

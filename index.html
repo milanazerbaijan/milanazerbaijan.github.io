@@ -111,6 +111,13 @@ a.cl{display:flex;flex-direction:column;gap:10px;text-decoration:none;flex:1;min
 .article .lede{font-size:18px;color:var(--ink-2);margin:0 0 22px;padding-bottom:22px;border-bottom:1px solid var(--line)}
 .body{font-family:"Source Serif 4",Georgia,serif;font-size:19px;line-height:1.7}
 .body p{margin:0 0 1.1em}
+.fullbox{margin-top:26px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.fullbox summary{cursor:pointer;padding:14px 18px;font-weight:700;color:var(--red-ink);list-style:none}
+.fullbox summary::-webkit-details-marker{display:none}
+.fullbox summary::after{content:" ▾"}
+.fullbox[open] summary::after{content:" ▴"}
+.fullbox .body{padding:0 18px 6px}
+.fullbox .body p.q{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:16px;margin-bottom:.5em}
 .srcbox{margin-top:28px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:14.5px;color:var(--ink-2)}
 .srcbox a{color:var(--red-ink);font-weight:600;word-break:break-word}
 .related{margin-top:40px}
@@ -431,6 +438,12 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
     h+='<h1>'+esc(it.title)+'</h1><div class="meta" style="margin-bottom:18px">'+esc(full(it.date))+'</div>';
     if(lede)h+='<p class="lede">'+esc(lede).replace(/\n/g,'<br>')+'</p>';
     h+='<div class="body">'+paras.map(function(p){return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'}).join('')+'</div>';
+    if(it.full){
+      var fp=String(it.full).split(/\n\s*\n/).filter(Boolean).map(function(p){
+        var m=p.match(/^(Sual|S)\s*:\s*/);
+        return m?'<p class="q">'+esc(p.slice(m[0].length)).replace(/\n/g,'<br>')+'</p>':'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'}).join('');
+      h+='<details class="fullbox"><summary>'+esc(it.fullLabel||'Müsahibəni ətraflı oxu')+'</summary><div class="body">'+fp+'</div></details>';
+    }
     if(it.source)h+='<div class="srcbox">Əsas mənbə: <strong>'+esc(it.source)+'</strong>'+(src?'<br><a href="'+esc(src)+'" target="_blank" rel="noopener noreferrer">Orijinal məqaləni oxu ↗</a>':'')+'</div>';
     h+='<div class="rxbox"><h4>Bu xəbərə reaksiyanız</h4>'+rxBar(it.id)+'</div>';
     h+='<section class="cmts" id="cmts" data-item="'+esc(it.id)+'" aria-label="Şərhlər"></section>';
