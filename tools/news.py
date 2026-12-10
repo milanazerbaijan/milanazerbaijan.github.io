@@ -74,7 +74,7 @@ def tables():
         k, f = nxt
         same = (b.get('match') or {}).get('utc') == f.get('utc')
         age = NOW - (ts(b.get('updatedAt', '')) or NOW - dt.timedelta(days=30))
-        open_ = [c.get('name') for c in b.get('countries', []) if c.get('status') != 'confirmed'] if same else ['all']
+        open_ = [c.get('name') for c in b.get('countries', []) if c.get('status') not in ('confirmed', 'none')] if same else ['all']
         due = (not same) or (bool(open_) and age > dt.timedelta(hours=3)) or age > dt.timedelta(hours=12)
         print(f"BROADCAST_DUE: {'yes' if due else 'no'} | next: {f.get('opp')} {f.get('utc')} | "
               f"data for this match: {same} | not confirmed: {open_} | age: {str(age).split('.')[0]}")

@@ -188,6 +188,7 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .tv .t{min-width:0;flex:1}
 .tv .t b{display:block;font-size:14px}
 .tv .t span{display:block;font-size:12.5px;color:var(--ink-2)}
+.tv .t small{display:block;font-size:11.5px;color:var(--ink-3,var(--ink-2));margin-top:2px;line-height:1.35}
 .tv .st{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:5px;white-space:nowrap}
 .st.suspended{background:var(--chip);color:var(--ink)}
 .st.warned{background:#fff8c4;color:#6b5d00}
@@ -401,7 +402,7 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
     return h+foot(o)+'</div>';
   }
   // Broadcast widget: which channel shows Milan's next match, per country.
-  var BST={confirmed:['ok','Təsdiqlənib'],expected:['doubt','Gözlənilir'],unknown:['suspended','Məlum deyil']};
+  var BST={confirmed:['ok','Təsdiqlənib'],likely:['doubt','Ehtimal'],expected:['doubt','Ehtimal'],none:['suspended','Göstərilmir'],unknown:['suspended','Məlumat yoxdur']};
   function broadcast(o){
     if(!o||!o.match||!o.countries||!o.countries.length)return'';
     var t=Date.parse(o.match.utc||'');
@@ -413,10 +414,10 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
       var ch=(c.channels&&c.channels.length)?c.channels.map(esc).join(', '):'—';
       var cc=/^[A-Za-z]{2}$/.test(c.code||'')?c.code.toLowerCase():null;
       var fl=cc?'<img src="https://flagcdn.com/w40/'+cc+'.png" alt="" width="22" height="16" loading="lazy" referrerpolicy="no-referrer">':esc(c.flag||'');
-      return '<div class="tv"><span class="fl" aria-hidden="true">'+fl+'</span><span class="t"><b>'+esc(c.name)+'</b><span>'+ch+'</span></span><span class="st '+s[0]+'">'+s[1]+'</span></div>';
+      return '<div class="tv"><span class="fl" aria-hidden="true">'+fl+'</span><span class="t"><b>'+esc(c.name)+'</b><span>'+ch+'</span>'+(c.note?'<small>'+esc(c.note)+'</small>':'')+'</span><span class="st '+s[0]+'">'+s[1]+'</span></div>';
     }).join('');
     var src=[];o.countries.forEach(function(c){(c.sources||[]).forEach(function(x){var u=safeUrl(x.url);if(u&&src.indexOf(u)<0&&src.length<8)src.push(u)})});
-    h+='<div class="foot">"Təsdiqlənib": ən azı iki müstəqil mənbə eyni kanalı göstərir. "Gözlənilir": yayım hüququ bu kanaldadır, amma oyun üçün ikinci təsdiq yoxdur.';
+    h+='<div class="foot">"Təsdiqlənib": ən azı iki müstəqil mənbədə (kanalın öz cədvəli və ya oyun günü TV siyahısı) bu oyun var. "Ehtimal": kanal bu mövsüm həmin turnirin oyunlarını göstərir, bu oyunun cədvəli hələ dərc olunmayıb. "Göstərilmir": cədvəllər dərc olunub, bu oyun yoxdur.';
     if(src.length)h+='<br>Mənbələr: '+src.map(function(u,i){return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+(i+1)+'</a>'}).join(' · ');
     if(o.updatedAt)h+='<br>Yeniləndi: '+esc(dayLabel(o.updatedAt))+', '+esc(timeLabel(o.updatedAt));
     return h+'</div></div>';
