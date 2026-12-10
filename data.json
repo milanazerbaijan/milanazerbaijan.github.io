@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T18:57:32Z",
+ "generated": "2026-12-10T19:41:59Z",
  "items": [
   {
    "id": "20261210-1931-1",
@@ -1856,5 +1856,119 @@
   "source": "acmilan.com (Milan – Parma hesabatı) + əvvəlki məlumat",
   "sourceUrl": "https://www.acmilan.com/en/news/articles/serie-a/2026-12-06/ac-milan-leaves-it-late-to-beat-parma",
   "updatedAt": "2026-12-07T03:55:00Z"
+ },
+ "broadcast": {
+  "updatedAt": "2026-12-10T19:41:59Z",
+  "match": {
+   "opp": "Napoli",
+   "home": false,
+   "comp": "Seriya A, 15-ci tur",
+   "utc": "2026-12-13T19:45:00Z"
+  },
+  "countries": [
+   {
+    "code": "AZ",
+    "flag": "🇦🇿",
+    "name": "Azərbaycan",
+    "channels": [
+     "CBC Sport"
+    ],
+    "status": "expected",
+    "sources": [
+     {
+      "name": "Cybernews (mövsüm hüquqları)",
+      "url": "https://cybernews.com/stream-online/how-to-watch-serie-a-in-2026-27-live-stream-the-season-from-anywhere/"
+     }
+    ]
+   },
+   {
+    "code": "TR",
+    "flag": "🇹🇷",
+    "name": "Türkiyə",
+    "channels": [
+     "S Sport 2",
+     "S Sport Plus"
+    ],
+    "status": "confirmed",
+    "sources": [
+     {
+      "name": "S Sport yayın axını",
+      "url": "https://www.ssport.tv/yayin-akisi"
+     },
+     {
+      "name": "Sporekranı",
+      "url": "https://www.sporekrani.com/home/match/499099/2026/12/13/napoli-milan-italya-serie-a-hangi-kanalda"
+     }
+    ]
+   },
+   {
+    "code": "RU",
+    "flag": "🇷🇺",
+    "name": "Rusiya",
+    "channels": [
+     "Matç TV / Matç! Futbol (kanal dəqiqləşir)"
+    ],
+    "status": "expected",
+    "sources": [
+     {
+      "name": "Sports.ru (mövsüm hüquqları)",
+      "url": "https://www.sports.ru/football/blogs/3442754.html"
+     }
+    ]
+   },
+   {
+    "code": "IT",
+    "flag": "🇮🇹",
+    "name": "İtaliya",
+    "channels": [
+     "DAZN"
+    ],
+    "status": "confirmed",
+    "sources": [
+     {
+      "name": "MondoNapoli",
+      "url": "https://www.mondonapoli.it/partite/2026/12/10/dove-vedere-napoli-milan-tv-streaming/"
+     },
+     {
+      "name": "Tom's Hardware",
+      "url": "https://www.tomshw.it/offerte/napoli-vs-milan-dove-vedere-la-partita-di-serie-a-in-tv-e-streaming"
+     }
+    ]
+   },
+   {
+    "code": "PL",
+    "flag": "🇵🇱",
+    "name": "Polşa",
+    "channels": [
+     "Eleven Sports 1"
+    ],
+    "status": "confirmed",
+    "sources": [
+     {
+      "name": "SATinfo24",
+      "url": "https://satinfo24.pl/derby-rzymu-i-paryza-oraz-starcie-ssc-napoli-ac-milan-wielkimi-hitami-weekendu-w-eleven-sports/"
+     },
+     {
+      "name": "Meczyki.pl",
+      "url": "https://www.meczyki.pl/transmisja-na-zywo/napoli-ac-milan/175900"
+     }
+    ]
+   },
+   {
+    "code": "GB",
+    "flag": "🇬🇧",
+    "name": "Böyük Britaniya",
+    "channels": [
+     "TNT Sports 2"
+    ],
+    "status": "expected",
+    "sources": [
+     {
+      "name": "Fanzo",
+      "url": "https://www.fanzo.com/en/tvguide/football/napoli/5250"
+     }
+    ]
+   }
+  ]
  }
 }

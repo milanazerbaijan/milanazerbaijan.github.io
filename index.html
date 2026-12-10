@@ -181,6 +181,14 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .inj .st{margin-left:auto;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:5px;white-space:nowrap}
 .st.injured{background:var(--tag-bg);color:var(--tag-ink)}
 .st.doubt{background:#fff1d6;color:#8a5a00}
+.st.ok{background:#dff3e6;color:#17663a}
+.tv{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tv .fl{font-size:20px;line-height:1;width:24px;text-align:center}
+.tv .fl img{display:block;width:22px;height:16px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+.tv .t{min-width:0;flex:1}
+.tv .t b{display:block;font-size:14px}
+.tv .t span{display:block;font-size:12.5px;color:var(--ink-2)}
+.tv .st{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:5px;white-space:nowrap}
 .st.suspended{background:var(--chip);color:var(--ink)}
 .st.warned{background:#fff8c4;color:#6b5d00}
 :root[data-theme="dark"] .st.doubt,:root[data-theme="dark"] .st.warned{background:#3a2e10;color:#ffcf6b}
@@ -392,7 +400,28 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
     h+=o.items.map(function(x){return '<div class="inj"><div class="h">'+esc(x.player)+(x.pos?'<small>'+esc(x.pos)+'</small>':'')+'<span class="st '+esc(x.status||'injured')+'">'+esc(ST[x.status]||'Zədəli')+'</span></div>'+(x.reason?'<p>'+esc(x.reason)+'</p>':'')+(x.ret?'<p class="r"><b>Qayıdış:</b> '+esc(x.ret)+'</p>':'')+'</div>'}).join('');
     return h+foot(o)+'</div>';
   }
-  function asideHTML(){return fixtures(W.fixtures)+standings()+scorers(W.scorers)+injuries(W.injuries)}
+  // Broadcast widget: which channel shows Milan's next match, per country.
+  var BST={confirmed:['ok','Təsdiqlənib'],expected:['doubt','Gözlənilir'],unknown:['suspended','Məlum deyil']};
+  function broadcast(o){
+    if(!o||!o.match||!o.countries||!o.countries.length)return'';
+    var t=Date.parse(o.match.utc||'');
+    if(isNaN(t)||t<Date.now()-3*3600*1000)return'';
+    var m=o.match;
+    var h='<div class="w"><h5>Oyunu harada izləmək olar?</h5><p class="sub"><b>'+(m.home?'Milan – '+esc(m.opp):esc(m.opp)+' – Milan')+'</b> · '+esc(m.comp||'')+' · '+esc(dayLabel(m.utc).replace(/ \d{4}$/,''))+', '+esc(timeLabel(m.utc))+' (Bakı)</p>';
+    h+=o.countries.map(function(c){
+      var s=BST[c.status]||BST.unknown;
+      var ch=(c.channels&&c.channels.length)?c.channels.map(esc).join(', '):'—';
+      var cc=/^[A-Za-z]{2}$/.test(c.code||'')?c.code.toLowerCase():null;
+      var fl=cc?'<img src="https://flagcdn.com/w40/'+cc+'.png" alt="" width="22" height="16" loading="lazy" referrerpolicy="no-referrer">':esc(c.flag||'');
+      return '<div class="tv"><span class="fl" aria-hidden="true">'+fl+'</span><span class="t"><b>'+esc(c.name)+'</b><span>'+ch+'</span></span><span class="st '+s[0]+'">'+s[1]+'</span></div>';
+    }).join('');
+    var src=[];o.countries.forEach(function(c){(c.sources||[]).forEach(function(x){var u=safeUrl(x.url);if(u&&src.indexOf(u)<0&&src.length<8)src.push(u)})});
+    h+='<div class="foot">"Təsdiqlənib": ən azı iki müstəqil mənbə eyni kanalı göstərir. "Gözlənilir": yayım hüququ bu kanaldadır, amma oyun üçün ikinci təsdiq yoxdur.';
+    if(src.length)h+='<br>Mənbələr: '+src.map(function(u,i){return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+(i+1)+'</a>'}).join(' · ');
+    if(o.updatedAt)h+='<br>Yeniləndi: '+esc(dayLabel(o.updatedAt))+', '+esc(timeLabel(o.updatedAt));
+    return h+'</div></div>';
+  }
+  function asideHTML(){return broadcast(W.broadcast)+fixtures(W.fixtures)+standings()+scorers(W.scorers)+injuries(W.injuries)}
   function bindAside(el){Array.prototype.forEach.call(el.querySelectorAll('[data-open]'),function(b){b.onclick=function(){var k='open_'+b.getAttribute('data-open');state[k]=!state[k];var box=b.closest('.aside');box.innerHTML=asideHTML();bindAside(box)}});Array.prototype.forEach.call(el.querySelectorAll('[data-lg]'),function(b){b.onclick=function(){state.lg=b.getAttribute('data-lg');var box=b.closest('.aside');box.innerHTML=asideHTML();bindAside(box);var n=box.querySelector('[data-lg="'+state.lg+'"]');if(n)n.focus()}})}
   function renderTables(){
     document.title='Cədvəl və statistika — Milan Azərbaycan';
@@ -505,7 +534,7 @@ footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
 
   fetch('data.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
     DATA=(d.items||[]).filter(function(x){return x&&x.id&&x.title});
-    ['serieA','europaLeague','fixtures','injuries','scorers'].forEach(function(k){W[k]=d[k]||null});
+    ['serieA','europaLeague','fixtures','injuries','scorers','broadcast'].forEach(function(k){W[k]=d[k]||null});
     if(d.generated)document.getElementById('upd').textContent='Yeniləndi: '+full(d.generated);
     route();
   }).catch(function(){app.innerHTML='<div class="empty">Xəbərləri yükləmək alınmadı. Səhifəni yeniləyin.</div>'});

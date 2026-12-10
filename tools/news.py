@@ -7,7 +7,7 @@ import json, re, glob, os, sys, datetime as dt
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data.json')
-WIDGETS = ["serieA", "europaLeague", "fixtures", "injuries", "scorers"]
+WIDGETS = ["serieA", "europaLeague", "fixtures", "injuries", "scorers", "broadcast"]
 R = [(0x1F000,0x1FAFF),(0x2600,0x27BF),(0x2B00,0x2BFF),(0x231A,0x23FF),(0xFE0F,0xFE0F),(0x200D,0x200D)]
 EMO = re.compile('[' + ''.join(re.escape(chr(a)) + '-' + re.escape(chr(b)) for a, b in R) + ']')
 POINT = chr(0x1F447)
@@ -60,6 +60,24 @@ def tables():
         if k and upd < k + dt.timedelta(hours=2, minutes=15) <= NOW:
             due, why = True, f"Milan played {f.get('opp')} at {f.get('utc')} after last table update"
     print("TABLES_DUE:", "yes" if due else "no", why)
+    # Broadcast: due when Milan's next match is within 4 days and its data is missing,
+    # for another match, not fully confirmed, or older than 12 hours.
+    nxt = None
+    for f in (d.get('fixtures') or {}).get('items', []):
+        k = ts(f.get('utc', ''))
+        if k and k > NOW - dt.timedelta(hours=2):
+            nxt = (k, f); break
+    b = d.get('broadcast') or {}
+    if not nxt or nxt[0] - NOW > dt.timedelta(days=4):
+        print("BROADCAST_DUE: no (no Milan match in the next 4 days)")
+    else:
+        k, f = nxt
+        same = (b.get('match') or {}).get('utc') == f.get('utc')
+        age = NOW - (ts(b.get('updatedAt', '')) or NOW - dt.timedelta(days=30))
+        open_ = [c.get('name') for c in b.get('countries', []) if c.get('status') != 'confirmed'] if same else ['all']
+        due = (not same) or (bool(open_) and age > dt.timedelta(hours=3)) or age > dt.timedelta(hours=12)
+        print(f"BROADCAST_DUE: {'yes' if due else 'no'} | next: {f.get('opp')} {f.get('utc')} | "
+              f"data for this match: {same} | not confirmed: {open_} | age: {str(age).split('.')[0]}")
 
 def build(src):
     d = load(DATA)
